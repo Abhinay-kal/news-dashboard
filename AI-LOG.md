@@ -1,3 +1,11 @@
+## 2026-11-18 11:51 | Antigravity | Fix 429 rate-limit lockout, CORS middleware order, and duplicate frontend polling
+- Changed: server/src/index.ts, client/src/components/DailyView.tsx
+- Why: Localhost hit 1000 req/15m during scraping due to global rate limiter (including /screenshots) mounted before cors() plus 4 overlapping frontend polling loops.
+- Verify: Ran `cd client && npm run build` (PASS), restarted launchd server, verified `GET /api/articles?runDate=2026-11-18` returns HTTP 200 with CORS headers (PASS).
+- Undo: git revert e8e4cce
+- Risks/unknown: Non-local clients remain capped at 1000 req/15m on /api; browser UI refresh not manually clicked in headless browser.
+- Git: branch bugfix/rate-limit-cors-polling, commit e8e4cce (local only, awaiting approval to push to public remote)
+
 ## 2026-11-17 14:45 | Antigravity | Fix failing scraping jobs and embed BullMQ worker lifecycle
 - Changed: server/src/worker.ts, server/src/index.ts
 - Why: Scraping jobs failed because worker was never launched on restart, jobs stalled due to 30s lock limits, and SearXNG was blocked by Cloudflare anti-bot captcha.
