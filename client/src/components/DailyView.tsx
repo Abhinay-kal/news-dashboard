@@ -19,6 +19,7 @@ export default function DailyView() {
 	const [isAdding, setIsAdding] = useState(false);
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [refreshProgress, setRefreshProgress] = useState("");
+	const emailAlertOnDoneRef = useRef(false);
 
 	// Global keyboard shortcuts: '/' or 'Cmd+K' / 'Ctrl+K' jumps to today search bar
 	useEffect(() => {
@@ -56,50 +57,53 @@ export default function DailyView() {
 			});
 			return response.data;
 		},
-		refetchInterval: isRefreshing ? 3000 : false,
+		refetchInterval: isRefreshing ? 10000 : false,
 	});
 
-	// Auto-detect if a background scrape job is currently running on mount or date change
+	// Check once on mount if a background scrape job is already running
 	useEffect(() => {
-		let interval: ReturnType<typeof setInterval> | null = null;
-		const checkStatus = async () => {
+		const checkInitialStatus = async () => {
 			try {
 				const statusRes = await fetch(`${API_URL}/refresh/status`);
+				if (!statusRes.ok) return;
 				const status = await statusRes.json();
 				if (status.isScraping) {
 					setIsRefreshing(true);
-					setRefreshProgress(status.message);
-					if (!interval) {
-						interval = setInterval(async () => {
-							try {
-								const sRes = await fetch(`${API_URL}/refresh/status`);
-								const s = await sRes.json();
-								if (s.isScraping) {
-									setRefreshProgress(s.message);
-									queryClient.invalidateQueries({ queryKey: ["articles", runDate] });
-								} else {
-									if (interval) clearInterval(interval);
-									setIsRefreshing(false);
-									setRefreshProgress("");
-									queryClient.invalidateQueries({ queryKey: ["articles", runDate] });
-								}
-							} catch (e) {
-								console.error("Status polling error", e);
-							}
-						}, 2500);
-					}
+					setRefreshProgress(status.message || "Scraping...");
 				}
 			} catch (e) {
 				console.error("Failed to check scraping status", e);
 			}
 		};
+		checkInitialStatus();
+	}, []);
 
-		checkStatus();
+	// Single unified status poller while a scrape job is active
+	useEffect(() => {
+		if (!isRefreshing) return;
+		const interval = setInterval(async () => {
+			try {
+				const sRes = await fetch(`${API_URL}/refresh/status`);
+				if (!sRes.ok) return;
+				const s = await sRes.json();
+				if (s.isScraping) {
+					setRefreshProgress(s.message || "Scraping...");
+				} else {
+					setIsRefreshing(false);
+					setRefreshProgress("");
+					queryClient.invalidateQueries({ queryKey: ["articles", runDate] });
+					if (emailAlertOnDoneRef.current) {
+						emailAlertOnDoneRef.current = false;
+						alert("Scraping finished. Emails are being sent now!");
+					}
+				}
+			} catch (e) {
+				console.error("Status polling error", e);
+			}
+		}, 5000);
 
-		return () => {
-			if (interval) clearInterval(interval);
-		};
-	}, [runDate, queryClient]);
+		return () => clearInterval(interval);
+	}, [isRefreshing, runDate, queryClient]);
 
 	// Mutation to update article status
 	const updateStatusMutation = useMutation({
@@ -224,30 +228,14 @@ export default function DailyView() {
 	};
 
 	const handleRefresh = async () => {
+		emailAlertOnDoneRef.current = false;
 		setIsRefreshing(true);
 		setRefreshProgress("Starting...");
 		try {
-			await fetch(`${API_URL}/refresh`, { method: "POST" });
-			
-			// Start polling for status
-			const interval = setInterval(async () => {
-				try {
-					const statusRes = await fetch(`${API_URL}/refresh/status`);
-					const status = await statusRes.json();
-					if (status.isScraping) {
-						setRefreshProgress(status.message);
-						queryClient.invalidateQueries({ queryKey: ["articles", runDate] });
-					} else {
-						clearInterval(interval);
-						setIsRefreshing(false);
-						setRefreshProgress("");
-						queryClient.invalidateQueries({ queryKey: ["articles", runDate] });
-					}
-				} catch (err) {
-					console.error("Failed to fetch status", err);
-				}
-			}, 2000);
-			
+			const res = await fetch(`${API_URL}/refresh`, { method: "POST" });
+			if (!res.ok && res.status !== 400) {
+				throw new Error(`HTTP ${res.status}`);
+			}
 		} catch (error) {
 			console.error(error);
 			alert("Error starting refresh job.");
@@ -257,34 +245,18 @@ export default function DailyView() {
 	};
 
 	const handleScrapeAndEmail = async () => {
+		emailAlertOnDoneRef.current = true;
 		setIsRefreshing(true);
 		setRefreshProgress("Starting (w/ Email)...");
 		try {
-			await fetch(`${API_URL}/scrape-and-email`, { method: "POST" });
-			
-			// Start polling for status
-			const interval = setInterval(async () => {
-				try {
-					const statusRes = await fetch(`${API_URL}/refresh/status`);
-					const status = await statusRes.json();
-					if (status.isScraping) {
-						setRefreshProgress(status.message);
-						queryClient.invalidateQueries({ queryKey: ["articles", runDate] });
-					} else {
-						clearInterval(interval);
-						setIsRefreshing(false);
-						setRefreshProgress("");
-						queryClient.invalidateQueries({ queryKey: ["articles", runDate] });
-						alert("Scraping finished. Emails are being sent now!");
-					}
-				} catch (err) {
-					console.error("Failed to fetch status", err);
-				}
-			}, 2000);
-			
+			const res = await fetch(`${API_URL}/scrape-and-email`, { method: "POST" });
+			if (!res.ok && res.status !== 400) {
+				throw new Error(`HTTP ${res.status}`);
+			}
 		} catch (error) {
 			console.error(error);
 			alert("Error starting scrape & email job.");
+			emailAlertOnDoneRef.current = false;
 			setIsRefreshing(false);
 			setRefreshProgress("");
 		}

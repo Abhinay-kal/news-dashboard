@@ -57,16 +57,18 @@ app.use(helmet({
 	crossOriginOpenerPolicy: false,
 })); // Add security headers, but allow cross-origin images without forcing HTTPS in dev
 
-// Rate limiting
+app.use(cors()); // Must run BEFORE rate limiter so 429 responses still include CORS headers
+app.use(express.json()); // Allows us to read JSON bodies in POST/PATCH requests
+
+// Rate limiting (scoped to /api only; exempt loopback IPs so local dashboard never locks itself out)
+const LOOPBACK_IPS = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 const limiter = rateLimit({
 	windowMs: 15 * 60 * 1000, // 15 minutes
-	max: 1000, // limit each IP to 1000 requests per windowMs
-	message: "Too many requests from this IP, please try again later.",
+	max: 1000, // limit each non-local IP to 1000 API requests per windowMs
+	skip: (req) => LOOPBACK_IPS.has(req.ip || "") || LOOPBACK_IPS.has(req.socket?.remoteAddress || ""),
+	message: { error: "Too many requests from this IP, please try again later." },
 });
-app.use(limiter);
-
-app.use(cors()); // Allows our React frontend to talk to this API
-app.use(express.json()); // Allows us to read JSON bodies in POST/PATCH requests
+app.use("/api", limiter);
 
 // Mount Routes
 app.use("/api/articles", articleRoutes);
