@@ -1,3 +1,11 @@
+## 2026-11-19 09:44 | Antigravity | Configure frontend client to run on port 5174
+- Changed: client/vite.config.ts, ~/Library/Application Support/news-dashboard/start-dashboard.sh
+- Why: Port 5173 was occupied by an understand-anything dashboard process; reconfigured News Dashboard frontend to port 5174.
+- Verify: Ran curl -s -I http://localhost:5174 (HTTP 200 OK) and verified News Dashboard HTML on /news.
+- Undo: Revert port to 5173 in client/vite.config.ts and start-dashboard.sh.
+- Risks/unknown: Any saved bookmarks pointing directly to port 5173 should now point to port 5174.
+- Git: branch bugfix/rate-limit-cors-polling, local only
+
 ## 2026-11-18 11:51 | Antigravity | Fix 429 rate-limit lockout, CORS middleware order, and duplicate frontend polling
 - Changed: server/src/index.ts, client/src/components/DailyView.tsx
 - Why: Localhost hit 1000 req/15m during scraping due to global rate limiter (including /screenshots) mounted before cors() plus 4 overlapping frontend polling loops.

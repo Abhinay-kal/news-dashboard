@@ -9,6 +9,7 @@ const monitorBackend = process.env.VITE_MONITOR_URL || mainBackend;
 export default defineConfig({
 	plugins: [react(), tailwindcss()],
 	server: {
+		port: 5174,
 		host: true,
 		proxy: {
 			"/api/monitor": {
