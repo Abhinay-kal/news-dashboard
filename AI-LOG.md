@@ -1,3 +1,11 @@
+## 2026-11-19 12:13 | Antigravity | Add 19 requested Olympiad exams and morning email digest integration
+- Changed: server/config/feeds.json, server/src/services/filteringService.ts, server/src/services/alertService.ts, client/src/components/DailyView.tsx
+- Why: Expand Olympiad monitoring to 19 requested exams (IMO, SOF, SMC, NMTC, PRMO, IOQM, IOQJS, NSEP, NSEC, NSEB, NSEJS, SZF, UCF, STSE, NTSE, ANCQ, KAMP, KVPY, NDA), unblock NDA from negative keywords, and add to morning digest.
+- Verify: Ran `npm --prefix client run build` (PASS), verified server boot & BullMQ worker with 248 sources, and checked UI on port 5174.
+- Undo: git revert HEAD
+- Risks/unknown: Scraper workload increased to 248 sources per daily run.
+- Git: branch feature/olympiad-monitoring, local only
+
 ## 2026-11-19 10:28 | Antigravity | Add 28 Olympiads and talent searches to search feeds and portals
 - Changed: feeds.json, filteringService, directScraperService, siteDiffService, DailyView.tsx
 - Why: Monitor 28 national/international Olympiads (SOF, HBCSE, Unified Council, SilverZone, Indian Talent, MOF).

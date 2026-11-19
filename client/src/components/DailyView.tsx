@@ -296,11 +296,17 @@ export default function DailyView() {
 		[filteredArticles]
 	);
 	const olympiadArticles = useMemo(
-		() => filteredArticles.filter(a => a.topicCategory === "Olympiads"),
+		() => filteredArticles.filter(a => {
+			const cat = (a.topicCategory || "").toLowerCase();
+			return cat === "olympiads" || cat === "olympiad";
+		}),
 		[filteredArticles]
 	);
 	const regularArticles = useMemo(
-		() => filteredArticles.filter(a => a.topicCategory !== "P0_ALERT" && a.topicCategory !== "Main_Site_News" && a.topicCategory !== "Olympiads"),
+		() => filteredArticles.filter(a => {
+			const cat = (a.topicCategory || "").toLowerCase();
+			return a.topicCategory !== "P0_ALERT" && a.topicCategory !== "Main_Site_News" && cat !== "olympiads" && cat !== "olympiad";
+		}),
 		[filteredArticles]
 	);
 

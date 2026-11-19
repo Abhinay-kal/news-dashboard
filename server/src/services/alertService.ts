@@ -160,8 +160,13 @@ export async function sendQuietHoursSummaryEmail() {
 			createdAt: { $gte: tenPmYesterday, $lte: now },
 		});
 
-		if (alerts.length === 0) {
-			logger.info("[AlertService] No quiet hours alerts to summarize for 9 AM.");
+		const olympiadAlerts = await Article.find({
+			topicCategory: { $in: ["Olympiad", "Olympiads"] },
+			createdAt: { $gte: tenPmYesterday, $lte: now },
+		});
+
+		if (alerts.length === 0 && olympiadAlerts.length === 0) {
+			logger.info("[AlertService] No quiet hours alerts or olympiad updates to summarize for 9 AM.");
 			return;
 		}
 
@@ -179,16 +184,28 @@ export async function sendQuietHoursSummaryEmail() {
 			),
 		);
 
-		let htmlContent = `<h2>Quiet Hours (10 PM - 9 AM) Alerts Summary</h2><ul>`;
-		alerts.forEach((alert) => {
-			htmlContent += `<li><strong>${alert.title}</strong><br/><a href="${alert.sourceUrl}">${alert.sourceUrl}</a><br/><br/></li>`;
-		});
-		htmlContent += `</ul><p><em>These alerts were collected overnight and delayed until 9 AM.</em></p>`;
+		let htmlContent = `<h2>Quiet Hours (10 PM - 9 AM) Alerts Summary</h2>`;
+		if (alerts.length > 0) {
+			htmlContent += `<h3>P0 Mission Critical Updates (${alerts.length})</h3><ul>`;
+			alerts.forEach((alert) => {
+				htmlContent += `<li><strong>${alert.title}</strong><br/><a href="${alert.sourceUrl}">${alert.sourceUrl}</a><br/><br/></li>`;
+			});
+			htmlContent += `</ul>`;
+		}
+
+		if (olympiadAlerts.length > 0) {
+			htmlContent += `<h3>Olympiads & Talent Search Updates (${olympiadAlerts.length})</h3><ul>`;
+			olympiadAlerts.forEach((alert) => {
+				htmlContent += `<li><strong>${alert.title}</strong><br/><a href="${alert.sourceUrl}">${alert.sourceUrl}</a><br/><br/></li>`;
+			});
+			htmlContent += `</ul>`;
+		}
+		htmlContent += `<p><em>These updates were collected overnight and summarized for 9 AM.</em></p>`;
 
 		const mailOptions = {
 			from: `"News Alert Bot" <${process.env.SMTP_EMAIL}>`,
 			to: recipients.join(", "),
-			subject: `Overnight P0 Alerts Summary (${alerts.length} new alerts)`,
+			subject: `Morning Digest: ${alerts.length} P0 Alerts, ${olympiadAlerts.length} Olympiad Updates`,
 			// Same headers as sendEmailAlert — keeps both emails consistently
 			// grouped under Gmail's Updates tab / "news" label.
 			headers: {
