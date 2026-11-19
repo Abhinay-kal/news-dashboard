@@ -24,7 +24,7 @@ import Article from "./models/Article";
 logger.info("Loaded Article model");
 import { checkCriticalAlerts, sendQuietHoursSummaryEmail } from "./services/alertService";
 logger.info("Loaded alertService");
-import { checkDirectWebsites, captureP0Screenshots, pollCounsellingPortals, P0_TARGETS } from "./services/directScraperService";
+import { checkDirectWebsites, captureP0Screenshots, pollCounsellingPortals, pollOlympiadPortals, P0_TARGETS } from "./services/directScraperService";
 logger.info("Loaded directScraperService");
 import { runNeetMonitoringJob } from "./services/neetOrchestrator";
 logger.info("Loaded neetOrchestrator");
@@ -203,6 +203,7 @@ cron.schedule(
 		logger.info("[Cron] Sending quiet hours summary email...");
 		await sendQuietHoursSummaryEmail();
 		await triggerScrapeJob();
+		await pollOlympiadPortals(io);
 	},
 	{
 		timezone: "Asia/Kolkata",

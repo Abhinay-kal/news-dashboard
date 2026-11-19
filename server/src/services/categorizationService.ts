@@ -59,6 +59,7 @@ export function determineCategory(title: string, summary: string[] = []): string
 
 	if (!isTrained || !classifier) {
 		const lowerText = textToAnalyze.toLowerCase();
+		if (lowerText.match(/\b(olympiad|sof|nso|ieo|igko|nco|ico|matrix olympiad|mof|ntse|kvpy|inmo|rmo|nseb|inbo|ibo|nsec|incho|icho|nstse|uco|uieo|silverzone|iom|ios|iio|ioel|isso|indian talent|hbcse)\b/)) return "Olympiads";
 		if (lowerText.match(/\b(allen|aakash|physics wallah|pw|resonance|motion|fiitjee|narayana|chaitanya|prince eduhub|clc sikar|navjeevan|tagore|gci|kautilya)\b/)) return "Competitors";
 		if (lowerText.match(/\b(jee|neet|josaa|csab|nta|cbse|ncert|ugc|aicte|coaching|board exam|admission|counsell|counseling|scholarship|exam result|education ministry)\b/)) return "Education";
 		if (lowerText.match(/\b(ai|artificial intelligence|machine learning|llm|openai|google)\b/)) return "AI & Tech";

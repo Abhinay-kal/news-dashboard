@@ -18,7 +18,7 @@ export interface PortalTarget {
   name: string;
   url: string;
   selector: string;
-  category: "national" | "counselling" | "iit";
+  category: "national" | "counselling" | "iit" | "olympiad";
   isSpa?: boolean;
 }
 
@@ -94,6 +94,14 @@ export const P0_TARGETS: PortalTarget[] = [
   { name: "IIT Ropar", url: "https://www.iitrpr.ac.in/", selector: "table a, ul a, a", category: "iit", isSpa: true },
   { name: "IIT Tirupati", url: "https://www.iittp.ac.in/admissions", selector: "table a, ul a, a", category: "iit", isSpa: true },
   { name: "IIT (BHU) Varanasi", url: "https://iitbhu.ac.in/news", selector: "table a, ul a, a", category: "iit" },
+
+  // Olympiads and Talent Searches
+  { name: "Science Olympiad Foundation (SOF)", url: "https://sofworld.org/", selector: "table a, ul a, .news a, .announcement a, a", category: "olympiad" },
+  { name: "HBCSE Olympiads", url: "https://olympiads.hbcse.tifr.res.in/", selector: "table a, ul a, .post a, .entry-content a, a", category: "olympiad" },
+  { name: "Unified Council", url: "https://www.unifiedcouncil.com/", selector: "table a, ul a, .marquee a, a", category: "olympiad" },
+  { name: "SilverZone Foundation", url: "https://www.silverzone.org/", selector: "table a, ul a, .news a, a", category: "olympiad" },
+  { name: "Indian Talent Olympiad", url: "https://www.indiantalent.org/", selector: "table a, ul a, a", category: "olympiad" },
+  { name: "Matrix Olympiad (MOF)", url: "https://mof.matrixedu.in/", selector: "table a, ul a, .announcement a, a", category: "olympiad", isSpa: true },
 ];
 
 export interface PortalHealth {
@@ -560,6 +568,24 @@ export async function pollCounsellingPortals(io: Server) {
   }
 
   logger.info("[DirectScraper] Completed 5-minute counselling poll.");
+}
+
+/**
+ * Daily 9:00 AM poller for official Olympiad portals.
+ */
+export async function pollOlympiadPortals(io?: Server) {
+  const olympiadTargets = P0_TARGETS.filter(t => t.category === "olympiad");
+  logger.info(`[DirectScraper] Starting daily poll for ${olympiadTargets.length} Olympiad portals...`);
+
+  for (const target of olympiadTargets) {
+    try {
+      await scrapeSinglePortal(target.name, io);
+    } catch (error: any) {
+      logger.error(`[DirectScraper] Error scraping Olympiad portal ${target.name}: ${error.message}`);
+    }
+  }
+
+  logger.info("[DirectScraper] Completed daily Olympiad portal poll.");
 }
 
 /**

@@ -1,3 +1,11 @@
+## 2026-11-19 10:28 | Antigravity | Add 28 Olympiads and talent searches to search feeds and portals
+- Changed: feeds.json, filteringService, directScraperService, siteDiffService, DailyView.tsx
+- Why: Monitor 28 national/international Olympiads (SOF, HBCSE, Unified Council, SilverZone, Indian Talent, MOF).
+- Verify: Ran `npm --prefix client run build` (PASS), verified server boot & pre-seed of 70 portals (PASS).
+- Undo: git revert HEAD
+- Risks/unknown: New search feeds increase BullMQ job item count by 31 queries during daily scrape.
+- Git: branch feature/olympiad-monitoring, local only
+
 ## 2026-11-19 09:44 | Antigravity | Configure frontend client to run on port 5174
 - Changed: client/vite.config.ts, ~/Library/Application Support/news-dashboard/start-dashboard.sh
 - Why: Port 5173 was occupied by an understand-anything dashboard process; reconfigured News Dashboard frontend to port 5174.

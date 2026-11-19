@@ -45,7 +45,7 @@ export interface MonitoredPage {
 	name: string;
 	url: string;
 	path: string;
-	category?: "national" | "counselling" | "iit";
+	category?: "national" | "counselling" | "iit" | "olympiad";
 	status: "idle" | "capturing" | "error";
 	lastChecked?: string;
 	lastInspected?: string;
@@ -67,7 +67,7 @@ export interface MonitoredSite {
 	name: string;
 	domain: string;
 	rootUrl: string;
-	category?: "national" | "counselling" | "iit";
+	category?: "national" | "counselling" | "iit" | "olympiad";
 	pages: MonitoredPage[];
 	isSample?: boolean;
 	lastInspected?: string;
@@ -76,7 +76,7 @@ export interface MonitoredSite {
 export const OFFICIAL_TARGETS: Array<{
 	name: string;
 	url: string;
-	category: "national" | "counselling" | "iit";
+	category: "national" | "counselling" | "iit" | "olympiad";
 	siteId?: string;
 	siteName?: string;
 }> = [
@@ -155,6 +155,14 @@ export const OFFICIAL_TARGETS: Array<{
 	{ name: "IIT Ropar", url: "https://www.iitrpr.ac.in/", category: "iit" },
 	{ name: "IIT Tirupati", url: "https://www.iittp.ac.in/admissions", category: "iit" },
 	{ name: "IIT (BHU) Varanasi", url: "https://iitbhu.ac.in/news", category: "iit" },
+
+	// Olympiads and Talent Searches
+	{ name: "Science Olympiad Foundation", url: "https://sofworld.org/", category: "olympiad", siteId: "sof", siteName: "SOF World" },
+	{ name: "HBCSE Olympiads", url: "https://olympiads.hbcse.tifr.res.in/", category: "olympiad", siteId: "hbcse", siteName: "HBCSE TIFR" },
+	{ name: "Unified Council", url: "https://www.unifiedcouncil.com/", category: "olympiad", siteId: "unifiedcouncil", siteName: "Unified Council" },
+	{ name: "SilverZone Foundation", url: "https://www.silverzone.org/", category: "olympiad", siteId: "silverzone", siteName: "SilverZone" },
+	{ name: "Indian Talent Olympiad", url: "https://www.indiantalent.org/", category: "olympiad", siteId: "indiantalent", siteName: "Indian Talent Olympiad" },
+	{ name: "Matrix Olympiad (MOF)", url: "https://mof.matrixedu.in/", category: "olympiad", siteId: "mof", siteName: "Matrix Olympiad" },
 ];
 
 const DATA_DIR = path.resolve(process.cwd(), process.cwd().endsWith("server") ? "data" : "server/data");

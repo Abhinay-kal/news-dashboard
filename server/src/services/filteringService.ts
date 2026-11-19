@@ -144,7 +144,68 @@ export const POSITIVE_KEYWORDS = [
 	"राजस्थान कोचिंग",
 	"एडमिट कार्ड",
 	"आंसर की",
-	"अंतिम तिथि"
+	"अंतिम तिथि",
+
+	// Olympiads and Talent Searches
+	"Science Olympiad Foundation",
+	"SOF",
+	"National Science Olympiad",
+	"NSO",
+	"International Mathematics Olympiad",
+	"International English Olympiad",
+	"IEO",
+	"International General Knowledge Olympiad",
+	"IGKO",
+	"National Cyber Olympiad",
+	"NCO",
+	"International Commerce Olympiad",
+	"ICO",
+	"Matrix Olympiad",
+	"MOF",
+	"National Talent Search Examination",
+	"NTSE",
+	"Kishore Vaigyanik Protsahan Yojana",
+	"KVPY",
+	"Indian National Mathematics Olympiad",
+	"INMO",
+	"Regional Mathematics Olympiad",
+	"RMO",
+	"National Standard Examination in Biology",
+	"NSEB",
+	"Indian National Biology Olympiad",
+	"INBO",
+	"International Biology Olympiad",
+	"IBO",
+	"National Standard Examination in Chemistry",
+	"NSEC",
+	"Indian National Chemistry Olympiad",
+	"InChO",
+	"International Chemistry Olympiad",
+	"IChO",
+	"Unified Council",
+	"National Level Science Talent Search Examination",
+	"NSTSE",
+	"Unified Cyber Olympiad",
+	"UCO",
+	"Unified International English Olympiad",
+	"UIEO",
+	"SilverZone Foundation",
+	"SilverZone",
+	"International Olympiad of Mathematics",
+	"IOM",
+	"International Olympiad of Science",
+	"IOS",
+	"International Informatics Olympiad",
+	"IIO",
+	"International Olympiad of English Language",
+	"IOEL",
+	"International Social Studies Olympiad",
+	"ISSO",
+	"Indian Talent Olympiad",
+	"International Science Olympiad",
+	"HBCSE",
+	"Homi Bhabha Centre for Science Education",
+	"Olympiad"
 ];
 
 export const P0_OVERRIDE_KEYWORDS = [
@@ -202,7 +263,29 @@ export const P0_OVERRIDE_KEYWORDS = [
 	"स्पेशल स्ट्रे राउंड",
 	"स्ट्रे वैकेंसी",
 	"सहमति पत्र",
-	"सीट आवंटन"
+	"सीट आवंटन",
+
+	// Olympiad Action Milestones
+	"Matrix Olympiad",
+	"Olympiad registration",
+	"Olympiad registration extended",
+	"Olympiad deadline",
+	"Olympiad admit card",
+	"Olympiad answer key",
+	"Olympiad result",
+	"Olympiad results",
+	"SOF registration",
+	"SOF admit card",
+	"SOF answer key",
+	"SOF result",
+	"SilverZone result",
+	"NSTSE result",
+	"NTSE stage",
+	"KVPY scholarship",
+	"INMO result",
+	"RMO result",
+	"NSEB result",
+	"NSEC result"
 ];
 
 export const MAIN_SITE_KEYWORDS = [
@@ -336,6 +419,21 @@ export const NEGATIVE_KEYWORDS = [
 	// Social Media Lead Traps
 	"Join Telegram group",
 	"WhatsApp group",
+
+	// Tech, Crypto & Banking Noise (Prevent false matches on short acronyms like IOS, ICO, UCO, ISO, IMO)
+	"Apple iOS",
+	"iOS update",
+	"iOS 18",
+	"iOS 17",
+	"iOS 16",
+	"iPhone",
+	"Initial Coin Offering",
+	"Crypto ICO",
+	"UCO Bank",
+	"ISO 9001",
+	"ISO 14001",
+	"ISO certification",
+	"International Maritime Organization"
 ];
 
 export function keywordRegex(keyword: string): RegExp | null {

@@ -226,7 +226,9 @@ async function runScrapingJob(job: Job) {
 						const summary = await generateSummary(raw.originalContent || raw.title, !!raw.originalContent);
 						
 						let category = "General";
-						if (
+						if (feed.category === "Olympiads") {
+							category = "Olympiads";
+						} else if (
 							feed.category === "Main_Site_News" || 
 							relevance.reason.includes("P0 override keyword") ||
 							evaluateMainSiteRelevance(raw.title, Array.isArray(summary) ? summary.join(" ") : (summary || ""))

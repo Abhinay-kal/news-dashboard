@@ -9,6 +9,7 @@ const URGENCY_MULTIPLIERS: Record<string, number> = {
 	scam: 3, live: 3, exclusive: 3, warning: 4,
 	crisis: 4, emergency: 5, admit: 3, extended: 3,
 	matrix: 2, regulation: 3, guidelines: 3, slip: 2,
+	registration: 4, olympiad: 3, result: 4, results: 4, cutoff: 4,
 };
 
 export function calculateUrgencyScore(title: string, summary: string[] = []): number {

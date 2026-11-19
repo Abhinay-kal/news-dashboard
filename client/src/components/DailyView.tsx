@@ -15,6 +15,7 @@ export default function DailyView() {
 	);
 	const [manualInput, setManualInput] = useState("");
 	const [searchQuery, setSearchQuery] = useState("");
+	const [selectedCategoryTab, setSelectedCategoryTab] = useState<"all" | "p0" | "main" | "olympiads" | "general">("all");
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const [isAdding, setIsAdding] = useState(false);
 	const [isRefreshing, setIsRefreshing] = useState(false);
@@ -294,8 +295,12 @@ export default function DailyView() {
 		() => filteredArticles.filter(a => a.topicCategory === "Main_Site_News"),
 		[filteredArticles]
 	);
+	const olympiadArticles = useMemo(
+		() => filteredArticles.filter(a => a.topicCategory === "Olympiads"),
+		[filteredArticles]
+	);
 	const regularArticles = useMemo(
-		() => filteredArticles.filter(a => a.topicCategory !== "P0_ALERT" && a.topicCategory !== "Main_Site_News"),
+		() => filteredArticles.filter(a => a.topicCategory !== "P0_ALERT" && a.topicCategory !== "Main_Site_News" && a.topicCategory !== "Olympiads"),
 		[filteredArticles]
 	);
 
@@ -463,6 +468,67 @@ export default function DailyView() {
 				</div>
 			</div>
 
+			{/* Category Filter Pills */}
+			<div className="mb-6 flex flex-wrap items-center gap-2">
+				<button
+					type="button"
+					onClick={() => setSelectedCategoryTab("all")}
+					className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+						selectedCategoryTab === "all"
+							? "bg-gray-900 text-white border-gray-900 shadow-sm"
+							: "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
+					}`}
+				>
+					All ({filteredArticles.length})
+				</button>
+				<button
+					type="button"
+					onClick={() => setSelectedCategoryTab("p0")}
+					className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border flex items-center gap-1.5 ${
+						selectedCategoryTab === "p0"
+							? "bg-red-600 text-white border-red-600 shadow-sm"
+							: "bg-white text-red-700 border-red-200 hover:bg-red-50"
+					}`}
+				>
+					<span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+					P0 Critical ({p0Articles.length})
+				</button>
+				<button
+					type="button"
+					onClick={() => setSelectedCategoryTab("main")}
+					className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+						selectedCategoryTab === "main"
+							? "bg-blue-600 text-white border-blue-600 shadow-sm"
+							: "bg-white text-blue-700 border-blue-200 hover:bg-blue-50"
+					}`}
+				>
+					Main Site ({mainSiteArticles.length})
+				</button>
+				<button
+					type="button"
+					onClick={() => setSelectedCategoryTab("olympiads")}
+					className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border flex items-center gap-1.5 ${
+						selectedCategoryTab === "olympiads"
+							? "bg-amber-600 text-white border-amber-600 shadow-sm"
+							: "bg-white text-amber-800 border-amber-200 hover:bg-amber-50"
+					}`}
+				>
+					<span>🏆</span>
+					Olympiads ({olympiadArticles.length})
+				</button>
+				<button
+					type="button"
+					onClick={() => setSelectedCategoryTab("general")}
+					className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+						selectedCategoryTab === "general"
+							? "bg-neutral-700 text-white border-neutral-700 shadow-sm"
+							: "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+					}`}
+				>
+					General ({regularArticles.length})
+				</button>
+			</div>
+
 			{/* Loading & Error States */}
 			{isLoading && (
 				<div className="text-center py-12 text-gray-500">
@@ -530,7 +596,7 @@ export default function DailyView() {
 			{!isLoading && !isError && filteredArticles.length > 0 && (
 				<>
 					{/* P0 Mission Critical Section */}
-					{p0Articles.length > 0 && (
+					{(selectedCategoryTab === "all" || selectedCategoryTab === "p0") && p0Articles.length > 0 && (
 						<div className="mb-10">
 							<h2 className="text-xl font-bold text-red-600 flex items-center gap-2 mb-4">
 								<span className="relative flex h-3 w-3">
@@ -557,7 +623,7 @@ export default function DailyView() {
 					)}
 
 					{/* Main Site News Section */}
-					{mainSiteArticles.length > 0 && (
+					{(selectedCategoryTab === "all" || selectedCategoryTab === "main") && mainSiteArticles.length > 0 && (
 						<div className="mb-10">
 							<h2 className="text-xl font-bold text-blue-600 flex items-center gap-2 mb-4">
 								<span className="relative flex h-3 w-3">
@@ -582,8 +648,34 @@ export default function DailyView() {
 						</div>
 					)}
 
+					{/* Olympiads & Talent Searches Section */}
+					{(selectedCategoryTab === "all" || selectedCategoryTab === "olympiads") && olympiadArticles.length > 0 && (
+						<div className="mb-10">
+							<h2 className="text-xl font-bold text-amber-600 flex items-center gap-2 mb-4">
+								<span className="relative flex h-3 w-3">
+									<span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+								</span>
+								Olympiads & Talent Searches ({olympiadArticles.length})
+							</h2>
+							<div className="space-y-6">
+								{olympiadArticles.map(article => (
+									<div key={article._id} className="ring-2 ring-amber-400/80 rounded-2xl shadow-sm">
+										<ArticleCard
+											article={article}
+											onStatusChange={handleStatusChange}
+											onPostStatusChange={handlePostStatusChange}
+											onDelete={handleDelete}
+											onAssign={handleAssign}
+											onNotify={handleNotify}
+										/>
+									</div>
+								))}
+							</div>
+						</div>
+					)}
+
 					{/* Regular Articles Section */}
-					{clusteredArticles.length > 0 && (
+					{(selectedCategoryTab === "all" || selectedCategoryTab === "general") && clusteredArticles.length > 0 && (
 						<div>
 							<h2 className="text-xl font-bold text-gray-800 mb-4">
 								Daily News Feed ({regularArticles.length})
