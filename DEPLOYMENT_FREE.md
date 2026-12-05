@@ -29,7 +29,7 @@ This `deploy/keyword-search` branch packages **only the Google News RSS keyword-
 2. In the [Render Dashboard](https://dashboard.render.com/), click **New + -> Blueprint** (or **New + -> Web Service**), select your repository, and choose branch **`deploy/keyword-search`**.
    - Render will automatically detect `render.yaml` and `.node-version` (`22.14.0`).
    - If configuring manually as a Web Service:
-     - **Build Command**: `rm -rf server/node_modules && npm install --prefix client && npm run build --prefix client && npm install --prefix server && npm run build --prefix server`
+     - **Build Command**: `rm -rf server/node_modules && npm install --include=dev --prefix client && npm run build --prefix client && npm install --include=dev --prefix server && npm run build --prefix server`
      - **Start Command**: `npm start --prefix server`
      - **Health Check Path**: `/api/health`
      - **Instance Type**: `Free`
