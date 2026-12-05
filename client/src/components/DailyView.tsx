@@ -5,12 +5,13 @@ import ArticleCard, { type Article } from "./ArticleCard";
 
 const API_URL = "/api";
 
+const getTodayIST = () =>
+	new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+
 export default function DailyView() {
 	const queryClient = useQueryClient();
-	// State for the currently viewed date (defaults to today)
-	const [runDate, setRunDate] = useState(
-		() => new Date().toISOString().split("T")[0],
-	);
+	// State for the currently viewed date (defaults to today in IST)
+	const [runDate, setRunDate] = useState(getTodayIST);
 	const [manualInput, setManualInput] = useState("");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedCategoryTab, setSelectedCategoryTab] = useState<"all" | "p0" | "main" | "olympiads" | "general">("all");
@@ -154,8 +155,9 @@ export default function DailyView() {
 
 	// Date Navigation Helpers
 	const changeDate = (days: number) => {
-		const date = new Date(runDate);
-		date.setDate(date.getDate() + days);
+		const [y, m, d] = runDate.split("-").map(Number);
+		const date = new Date(Date.UTC(y, m - 1, d));
+		date.setUTCDate(date.getUTCDate() + days);
 		setRunDate(date.toISOString().split("T")[0]);
 	};
 
@@ -279,23 +281,25 @@ export default function DailyView() {
 		[regularArticles]
 	);
 
+	const todayIST = getTodayIST();
+
 	return (
-		<div className="w-full py-8 px-[80px]">
+		<div className="w-full max-w-[1720px] mx-auto py-6 sm:py-8 px-4 sm:px-8 lg:px-16">
 			{/* Header and Date Navigation */}
-			<header className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 gap-4 sm:gap-0">
+			<header className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-6 sm:mb-8 bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 gap-4">
 				<div>
 					<h1 className="text-2xl font-bold text-black">Daily Curation</h1>
 					<p className="text-gray-500 text-sm">
-						Reviewing articles for {runDate}
+						Reviewing articles for {runDate} (IST)
 					</p>
 				</div>
 
-				<div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-start">
+				<div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto justify-start lg:justify-end">
 					<button
 						type="button"
 						onClick={handleRefresh}
 						disabled={isRefreshing}
-						className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium focus:outline-none transition-colors disabled:opacity-50 shrink-0 cursor-pointer min-w-[160px]"
+						className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium focus:outline-none transition-colors disabled:opacity-50 shrink-0 cursor-pointer min-w-[150px]"
 					>
 						{isRefreshing ? (
 							<span className="flex items-center gap-2 justify-center">
@@ -307,25 +311,48 @@ export default function DailyView() {
 					<button
 						type="button"
 						onClick={() => changeDate(-1)}
-						className="p-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors cursor-pointer"
+						className="px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors cursor-pointer"
 						aria-label="Previous Day"
 					>
 						← Prev
 					</button>
-					<span className="font-semibold text-gray-800">{runDate}</span>
+					<input
+						type="date"
+						value={runDate}
+						onChange={(e) => {
+							if (e.target.value) setRunDate(e.target.value);
+						}}
+						aria-label="Select run date"
+						className="px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+					/>
 					<button
 						type="button"
 						onClick={() => changeDate(1)}
-						className="p-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors cursor-pointer"
+						className="px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors cursor-pointer"
 						aria-label="Next Day"
 					>
 						Next →
 					</button>
+					{runDate !== todayIST && (
+						<button
+							type="button"
+							onClick={() => setRunDate(todayIST)}
+							className="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+						>
+							Today
+						</button>
+					)}
 				</div>
 			</header>
 
 			{/* Manual Add Section */}
-			<div className="mb-8 bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
+			<form
+				onSubmit={(e) => {
+					e.preventDefault();
+					handleManualSubmit();
+				}}
+				className="mb-8 bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-4 items-stretch sm:items-center"
+			>
 				<input 
 					type="text" 
 					placeholder="Paste article URL or topic to manually scrape & add to database..." 
@@ -335,14 +362,13 @@ export default function DailyView() {
 					disabled={isAdding}
 				/>
 				<button 
-					type="button"
-					onClick={handleManualSubmit} 
-					disabled={isAdding || !manualInput}
+					type="submit"
+					disabled={isAdding || !manualInput.trim()}
 					className="px-6 py-2 bg-gray-900 text-white font-medium rounded-lg hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 disabled:opacity-50 transition-colors shrink-0 cursor-pointer text-sm"
 				>
 					{isAdding ? "Searching & Parsing..." : "Add Article"}
 				</button>
-			</div>
+			</form>
 
 			{/* Prominent Live Search Bar for Today Scraped Articles */}
 			<div className="mb-8 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200/90 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
@@ -428,18 +454,20 @@ export default function DailyView() {
 				>
 					All ({filteredArticles.length})
 				</button>
-				<button
-					type="button"
-					onClick={() => setSelectedCategoryTab("p0")}
-					className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border flex items-center gap-1.5 ${
-						selectedCategoryTab === "p0"
-							? "bg-red-600 text-white border-red-600 shadow-sm"
-							: "bg-white text-red-700 border-red-200 hover:bg-red-50"
-					}`}
-				>
-					<span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-					P0 Critical ({p0Articles.length})
-				</button>
+				{p0Articles.length > 0 && (
+					<button
+						type="button"
+						onClick={() => setSelectedCategoryTab("p0")}
+						className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border flex items-center gap-1.5 ${
+							selectedCategoryTab === "p0"
+								? "bg-red-600 text-white border-red-600 shadow-sm"
+								: "bg-white text-red-700 border-red-200 hover:bg-red-50"
+						}`}
+					>
+						<span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+						P0 Critical ({p0Articles.length})
+					</button>
+				)}
 				<button
 					type="button"
 					onClick={() => setSelectedCategoryTab("main")}

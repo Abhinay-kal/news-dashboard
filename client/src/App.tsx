@@ -11,11 +11,12 @@ function Navigation() {
 				<div className="flex justify-between h-16">
 					<div className="flex">
 						<div className="flex-shrink-0 flex items-center">
+							<img src="/favicon.svg" alt="" className="w-7 h-7 rounded-lg mr-2.5 shadow-xs" />
 							<span className="text-xl font-extrabold text-blue-900 tracking-tight">
 								MATRIX<span className="text-gray-500 font-medium ml-1">HUB</span>
 							</span>
 						</div>
-						<div className="sm:ml-10 sm:flex sm:space-x-8">
+						<div className="ml-6 sm:ml-10 flex space-x-8">
 							<Link
 								to="/"
 								className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-semibold transition-colors duration-200 ${

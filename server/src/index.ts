@@ -89,7 +89,7 @@ const clientDistDir = path.join(__dirname, "../../client/dist");
 if (fs.existsSync(clientDistDir)) {
 	app.use(express.static(clientDistDir));
 	app.use((req, res, next) => {
-		if (req.method !== "GET" || req.path.startsWith("/api")) {
+		if ((req.method !== "GET" && req.method !== "HEAD") || req.path.startsWith("/api")) {
 			return next();
 		}
 		res.sendFile(path.join(clientDistDir, "index.html"));

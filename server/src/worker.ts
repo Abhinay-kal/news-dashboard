@@ -63,7 +63,7 @@ export async function runScrapingJob(onProgress?: (message: string) => void): Pr
 		}
 		await trainCategorizer();
 
-		const runDate = new Date().toISOString().split("T")[0] as string;
+		const runDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 		const totalSources = RSS_FEEDS.length;
 		let currentSource = 0;
 

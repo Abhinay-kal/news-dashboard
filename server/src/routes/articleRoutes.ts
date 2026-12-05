@@ -21,7 +21,7 @@ const getArticlesSchema = z.object({
 		runDate: z
 			.string()
 			.regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format, expected YYYY-MM-DD")
-			.default(() => new Date().toISOString().split("T")[0] ?? ""),
+			.default(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date())),
 	}),
 });
 
@@ -299,7 +299,7 @@ router.post("/manual", validate(manualAddArticleSchema), async (req, res) => {
 		const category = determineCategory(title, summary);
 		const urgencyScore = calculateUrgencyScore(title, summary);
 
-		const runDate = new Date().toISOString().split("T")[0];
+		const runDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 		const articleData = {
 			title,
 			sourceUrl: targetUrl,
