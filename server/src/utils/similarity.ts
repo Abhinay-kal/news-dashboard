@@ -15,9 +15,9 @@ export function getStringSimilarity(s1: string, s2: string): number {
             if (i === 0) {
                 costs[j] = j;
             } else if (j > 0) {
-                let newValue = costs[j - 1];
+                let newValue = costs[j - 1] ?? 0;
                 if (longer.charAt(i - 1) !== shorter.charAt(j - 1)) {
-                    newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                    newValue = Math.min(Math.min(newValue, lastValue), costs[j] ?? 0) + 1;
                 }
                 costs[j - 1] = lastValue;
                 lastValue = newValue;
@@ -25,5 +25,5 @@ export function getStringSimilarity(s1: string, s2: string): number {
         }
         if (i > 0) costs[shorter.length] = lastValue;
     }
-    return (longerLength - costs[shorter.length]) / longerLength;
+    return (longerLength - (costs[shorter.length] ?? 0)) / longerLength;
 }

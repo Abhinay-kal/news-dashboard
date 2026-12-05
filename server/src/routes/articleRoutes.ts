@@ -5,21 +5,12 @@ import Parser from "rss-parser";
 import { generateSummary } from "../services/summarizationService";
 import { determineCategory } from "../services/categorizationService";
 import { calculateUrgencyScore } from "../services/sentimentService";
-import nodemailer from "nodemailer";
-import IORedis from "ioredis";
+import { getCachedArticles, setCachedArticles, invalidateArticleCache } from "../services/cacheService";
 import logger from "../utils/logger";
 import { z } from "zod";
 import { validate } from "../middleware/validate";
 
 const router = express.Router();
-const redis = new IORedis(process.env.REDIS_URL || "redis://localhost:6379");
-
-const invalidateArticleCache = async () => {
-	const keys = await redis.keys("articles_*");
-	if (keys.length > 0) {
-		await redis.del(...keys);
-	}
-};
 
 /**
  * GET /api/articles?runDate=YYYY-MM-DD
@@ -30,18 +21,17 @@ const getArticlesSchema = z.object({
 		runDate: z
 			.string()
 			.regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format, expected YYYY-MM-DD")
-			.default(() => new Date().toISOString().split("T")[0]),
+			.default(() => new Date().toISOString().split("T")[0] ?? ""),
 	}),
 });
 
 router.get("/", validate(getArticlesSchema), async (req, res) => {
 	try {
-		const { runDate } = req.query;
+		const runDate = req.query.runDate as string;
 
-		const cacheKey = `articles_${runDate}`;
-		const cachedData = await redis.get(cacheKey);
+		const cachedData = getCachedArticles(runDate);
 		if (cachedData) {
-			return res.json(JSON.parse(cachedData));
+			return res.json(cachedData);
 		}
 
 		// This uses that index we created to instantly find the articles!
@@ -66,7 +56,7 @@ router.get("/", validate(getArticlesSchema), async (req, res) => {
 
 		// Only cache if articles were actually found; do not cache empty results for 5 minutes
 		if (filteredArticles.length > 0) {
-			await redis.setex(cacheKey, 300, JSON.stringify(filteredArticles));
+			setCachedArticles(runDate, filteredArticles);
 		}
 		res.json(filteredArticles);
 	} catch (error) {
@@ -172,68 +162,6 @@ router.patch("/:id/assign", validate(assignArticleSchema), async (req, res) => {
 	} catch (error) {
 		logger.error(error);
 		res.status(500).json({ error: "Server error assigning article" });
-	}
-});
-
-/**
- * POST /api/articles/:id/notify
- * Sends an email to the assigned writer via Resend.
- */
-const notifyArticleSchema = z.object({
-	params: z.object({
-		id: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid article ID"),
-	}),
-});
-
-router.post("/:id/notify", validate(notifyArticleSchema), async (req, res) => {
-	try {
-		const { id } = req.params;
-		const article = await Article.findById(id);
-
-		if (!article) return res.status(404).json({ error: "Article not found" });
-		if (!article.assignedTo) return res.status(400).json({ error: "Article is not assigned to anyone" });
-
-		const emailText = `Please write an article about the following topic:
-
-Title: ${article.title}
-Source URL: ${article.sourceUrl}
-
-Key Points:
-${article.summary.map((p) => `- ${p}`).join("\n")}
-
-Thank you!`;
-
-		const emailHtml = `
-			<p>Please write an article about the following topic:</p>
-			<p><strong>Title:</strong> ${article.title}<br/>
-			<strong>Source URL:</strong> <a href="${article.sourceUrl}">${article.sourceUrl}</a></p>
-			<p><strong>Key Points:</strong></p>
-			<ul>
-				${article.summary.map((p) => `<li>${p}</li>`).join("")}
-			</ul>
-			<p>Thank you!</p>
-		`;
-
-		const transporter = nodemailer.createTransport({
-			service: "gmail",
-			auth: {
-				user: process.env.SMTP_EMAIL,
-				pass: process.env.SMTP_PASSWORD,
-			},
-		});
-
-		const info = await transporter.sendMail({
-			from: `"News Dashboard" <${process.env.SMTP_EMAIL}>`,
-			to: article.assignedTo,
-			subject: `New Article Assignment: ${article.title}`,
-			text: emailText,
-			html: emailHtml,
-		});
-
-		res.json({ message: "Email sent successfully", data: info });
-	} catch (error) {
-		logger.error({ error: error }, "[Nodemailer Error]:");
-		res.status(500).json({ error: "Server error sending email" });
 	}
 });
 
@@ -344,11 +272,11 @@ router.post("/manual", validate(manualAddArticleSchema), async (req, res) => {
 			const parser = new Parser();
 			const searchUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(input)}&hl=en-IN&gl=IN&ceid=IN:en`;
 			const feed = await parser.parseURL(searchUrl);
-			if (feed.items && feed.items.length > 0 && feed.items[0].link) {
-				const item = feed.items[0];
-				targetUrl = item.link;
-				title = item.title || targetUrl;
-				content = item["content:encoded"] || item.content || item.contentSnippet || "";
+			const firstItem = feed.items?.[0];
+			if (firstItem && firstItem.link) {
+				targetUrl = firstItem.link;
+				title = firstItem.title || targetUrl;
+				content = firstItem["content:encoded"] || firstItem.content || firstItem.contentSnippet || "";
 				rawHtml = content;
 				logger.info(`[Manual Add] Found top article: ${title}`);
 			} else {

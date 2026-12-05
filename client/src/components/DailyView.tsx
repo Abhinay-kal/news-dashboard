@@ -5,8 +5,6 @@ import ArticleCard, { type Article } from "./ArticleCard";
 
 const API_URL = "/api";
 
-import { P0ScraperPreview } from "./P0ScraperPreview";
-
 export default function DailyView() {
 	const queryClient = useQueryClient();
 	// State for the currently viewed date (defaults to today)
@@ -20,7 +18,6 @@ export default function DailyView() {
 	const [isAdding, setIsAdding] = useState(false);
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [refreshProgress, setRefreshProgress] = useState("");
-	const emailAlertOnDoneRef = useRef(false);
 
 	// Global keyboard shortcuts: '/' or 'Cmd+K' / 'Ctrl+K' jumps to today search bar
 	useEffect(() => {
@@ -93,10 +90,6 @@ export default function DailyView() {
 					setIsRefreshing(false);
 					setRefreshProgress("");
 					queryClient.invalidateQueries({ queryKey: ["articles", runDate] });
-					if (emailAlertOnDoneRef.current) {
-						emailAlertOnDoneRef.current = false;
-						alert("Scraping finished. Emails are being sent now!");
-					}
 				}
 			} catch (e) {
 				console.error("Status polling error", e);
@@ -159,20 +152,6 @@ export default function DailyView() {
 		},
 	});
 
-	// Mutation to send email notification via Resend
-	const notifyWriterMutation = useMutation({
-		mutationFn: async (id: string) => {
-			await axios.post(`${API_URL}/articles/${id}/notify`);
-		},
-		onSuccess: () => {
-			alert("Email sent successfully!");
-		},
-		onError: (error: any) => {
-			console.error(error);
-			alert(`Failed to send email. Error: ${error?.response?.data?.error || error.message}`);
-		}
-	});
-
 	// Date Navigation Helpers
 	const changeDate = (days: number) => {
 		const date = new Date(runDate);
@@ -202,10 +181,6 @@ export default function DailyView() {
 		updateAssignMutation.mutate({ id, assignedTo });
 	};
 
-	const handleNotify = (id: string) => {
-		notifyWriterMutation.mutate(id);
-	};
-
 	const handleManualSubmit = async () => {
 		if (!manualInput.trim()) return;
 		setIsAdding(true);
@@ -229,7 +204,6 @@ export default function DailyView() {
 	};
 
 	const handleRefresh = async () => {
-		emailAlertOnDoneRef.current = false;
 		setIsRefreshing(true);
 		setRefreshProgress("Starting...");
 		try {
@@ -240,24 +214,6 @@ export default function DailyView() {
 		} catch (error) {
 			console.error(error);
 			alert("Error starting refresh job.");
-			setIsRefreshing(false);
-			setRefreshProgress("");
-		}
-	};
-
-	const handleScrapeAndEmail = async () => {
-		emailAlertOnDoneRef.current = true;
-		setIsRefreshing(true);
-		setRefreshProgress("Starting (w/ Email)...");
-		try {
-			const res = await fetch(`${API_URL}/scrape-and-email`, { method: "POST" });
-			if (!res.ok && res.status !== 400) {
-				throw new Error(`HTTP ${res.status}`);
-			}
-		} catch (error) {
-			console.error(error);
-			alert("Error starting scrape & email job.");
-			emailAlertOnDoneRef.current = false;
 			setIsRefreshing(false);
 			setRefreshProgress("");
 		}
@@ -337,29 +293,16 @@ export default function DailyView() {
 				<div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-start">
 					<button
 						type="button"
-						onClick={handleScrapeAndEmail}
+						onClick={handleRefresh}
 						disabled={isRefreshing}
-						className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium focus:outline-none transition-colors disabled:opacity-50 shrink-0 cursor-pointer min-w-[170px]"
+						className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium focus:outline-none transition-colors disabled:opacity-50 shrink-0 cursor-pointer min-w-[160px]"
 					>
 						{isRefreshing ? (
 							<span className="flex items-center gap-2 justify-center">
 								<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
 								{refreshProgress || "Running..."}
 							</span>
-						) : "Scrape & Email News"}
-					</button>
-					<button
-						type="button"
-						onClick={handleRefresh}
-						disabled={isRefreshing}
-						className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium focus:outline-none transition-colors disabled:opacity-50 shrink-0 cursor-pointer min-w-[150px]"
-					>
-						{isRefreshing ? (
-							<span className="flex items-center gap-2 justify-center">
-								<div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-								Running...
-							</span>
-						) : "Run Scraping Only"}
+						) : "Run Scraping"}
 					</button>
 					<button
 						type="button"
@@ -400,8 +343,6 @@ export default function DailyView() {
 					{isAdding ? "Searching & Parsing..." : "Add Article"}
 				</button>
 			</div>
-
-			<P0ScraperPreview />
 
 			{/* Prominent Live Search Bar for Today Scraped Articles */}
 			<div className="mb-8 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-200/90 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
@@ -620,7 +561,6 @@ export default function DailyView() {
 											onPostStatusChange={handlePostStatusChange}
 											onDelete={handleDelete}
 											onAssign={handleAssign}
-											onNotify={handleNotify}
 										/>
 									</div>
 								))}
@@ -646,7 +586,6 @@ export default function DailyView() {
 											onPostStatusChange={handlePostStatusChange}
 											onDelete={handleDelete}
 											onAssign={handleAssign}
-											onNotify={handleNotify}
 										/>
 									</div>
 								))}
@@ -672,7 +611,6 @@ export default function DailyView() {
 											onPostStatusChange={handlePostStatusChange}
 											onDelete={handleDelete}
 											onAssign={handleAssign}
-											onNotify={handleNotify}
 										/>
 									</div>
 								))}
@@ -699,7 +637,6 @@ export default function DailyView() {
 											onPostStatusChange={handlePostStatusChange}
 											onDelete={handleDelete}
 											onAssign={handleAssign}
-											onNotify={handleNotify}
 										/>
 										
 										{duplicates.length > 0 && (
@@ -721,7 +658,6 @@ export default function DailyView() {
 																	onPostStatusChange={handlePostStatusChange}
 																	onDelete={handleDelete}
 																	onAssign={handleAssign}
-																	onNotify={handleNotify}
 																/>
 															</div>
 														))}

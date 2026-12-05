@@ -21,7 +21,6 @@ interface Props {
 	onPostStatusChange: (id: string, newStatus: "PENDING" | "POSTED" | "NOT_POSTED") => void;
 	onDelete: (id: string) => void;
 	onAssign: (id: string, email: string) => void;
-	onNotify: (id: string) => void;
 }
 
 const WRITERS = [
@@ -32,7 +31,7 @@ const WRITERS = [
 	{ name: "Krishna kumar", email: "krishna.kumar@matrixedu.in" },
 ];
 
-export default function ArticleCard({ article, onStatusChange, onPostStatusChange, onDelete, onAssign, onNotify }: Props) {
+export default function ArticleCard({ article, onStatusChange, onPostStatusChange, onDelete, onAssign }: Props) {
 	const [showSimilar, setShowSimilar] = useState(false);
 	const [similarArticles, setSimilarArticles] = useState<{title: string, sourceUrl: string}[]>([]);
 	const [isLoadingSimilar, setIsLoadingSimilar] = useState(false);
@@ -241,17 +240,6 @@ export default function ArticleCard({ article, onStatusChange, onPostStatusChang
 								</option>
 							))}
 						</select>
-						
-						{article.assignedTo && (
-							<button
-								type="button"
-								onClick={() => onNotify(article._id)}
-								className="text-blue-600 hover:text-blue-800 focus:outline-none flex items-center gap-1 ml-2 transition-colors border border-blue-200 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded cursor-pointer"
-								title="Send Assignment Email via Backend"
-							>
-								✉️ Notify
-							</button>
-						)}
 					</div>
 				</div>
 

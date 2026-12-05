@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: news-dashboard-keywords
+    runtime: node
+    plan: free
+    buildCommand: rm -rf server/node_modules && npm install --prefix client && npm run build --prefix client && npm install --prefix server && npm run build --prefix server
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: google/gemma-4-26b-a4b-it:free
